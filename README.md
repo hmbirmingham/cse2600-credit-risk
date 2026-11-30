@@ -28,10 +28,15 @@ notebook/
 src/
   evaluate.py           turns predictions into a table of numbers and figures
   check_evaluate.py     tests for evaluate.py
+  make_preds.py         stand-in models, so the evaluation can run end to end
+  model_report.py       five-way validation scores and what each model relies on
+  threshold_sweep.py    what the model catches at each review capacity
 outputs/                model predictions go here
 figures/                figures land here, created the first time you run
 docs/
   wiki-outline.md       plan for the written wiki, page by page
+  results-handoff.md    the numbers so far, and what each figure shows
+  methodology.md        why the evaluation is built this way, with the measurements
 ```
 
 ## Running the evaluation
