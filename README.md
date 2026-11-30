@@ -28,7 +28,7 @@ notebook/
 src/
   evaluate.py           turns predictions into a table of numbers and figures
   check_evaluate.py     tests for evaluate.py
-  make_preds.py         stand-in models, so the evaluation can run end to end
+  make_preds.py         trains the two models and writes their predictions
   model_report.py       five-way validation scores and what each model relies on
   threshold_sweep.py    what the model catches at each review capacity
 outputs/                model predictions go here

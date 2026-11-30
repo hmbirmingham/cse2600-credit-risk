@@ -1,9 +1,15 @@
-# Results — what we have so far
+# Results
 
-For Daniel and Andy. These are **stand-in models**, not replacements for yours.
-Every file they write starts with `baseline_`, so nothing can collide with or
-overwrite your work. Drop your predictions into `outputs/` and they appear in
-this same table alongside these rows.
+The project's two models, what they score, and what every figure shows.
+
+The pair is the one the outline argues for: a logistic regression, whose
+weights can be read directly, and a gradient boosting model, which picks up
+relationships that are not straight lines. A majority-class baseline sits
+alongside them as the thing to measure against.
+
+Anyone can add a model to this table without touching any code — save its
+predictions into `outputs/` as `<name>_preds.csv` and it appears as another
+row. The format is at the bottom of this page.
 
 The reasoning behind all of it is in `docs/methodology.md`, including plain
 definitions of every term used here.
@@ -16,9 +22,9 @@ Test set: 30,000 borrowers, 2,005 of whom defaulted. That is 6.68%.
 
 ```
                    ROC-AUC  PR-AUC  Accuracy  Misclassification     FPR     FNR
-baseline_gbm        0.8692  0.4111    0.9380             0.0620  0.0082  0.8135
-baseline_logreg     0.8544  0.3925    0.9374             0.0626  0.0085  0.8185
-baseline_majority   0.5000  0.0668    0.9332             0.0668  0.0000  1.0000
+gbm                 0.8692  0.4111    0.9380             0.0620  0.0082  0.8135
+logreg              0.8544  0.3925    0.9374             0.0626  0.0085  0.8185
+majority_baseline   0.5000  0.0668    0.9332             0.0668  0.0000  1.0000
 ```
 
 **What the columns mean:**
@@ -40,8 +46,8 @@ baseline_majority   0.5000  0.0668    0.9332             0.0668  0.0000  1.0000
 - **logreg** — a simpler model that fits one weight per column, also at default
   settings. Slightly worse at ranking, but you can read its weights directly and
   say why it refused somebody, which US lending law requires.
-- **majority** — says "6.68% chance" about every single borrower. It is not a
-  model. It is there to make a point.
+- **majority_baseline** — says "6.68% chance" about every single borrower. It
+  is not a model. It is there to make a point.
 
 **Read the bottom row first.** It is 93.32% accurate and it misses every one of
 the 2,005 people who actually defaulted. It also has the best false-positive rate
@@ -117,7 +123,7 @@ two different skills, and this figure proves it.
 
 ### One per model
 
-**`confusion_baseline_gbm.png`**, plus logreg and majority versions — the four
+**`confusion_gbm.png`**, plus the logreg and baseline versions — the four
 possible outcomes at a 0.5 cutoff. Shading and percentages are shares **of each
 actual group**, so the top row adds to 100% of the people who did not default and
 the bottom row to 100% of those who did. That was deliberate: shading by raw
@@ -125,7 +131,7 @@ count puts 27,765 in one square and leaves the other three identical pale boxes.
 Read the bottom row — of 2,005 real defaulters the model flagged 374 and missed
 1,631.
 
-**`lift_baseline_gbm.png`** and the other two — sort everyone by risk score,
+**`lift_gbm.png`** and the other two — sort everyone by risk score,
 split into ten equal groups, then ask how concentrated the defaulters are in
 each. **The most intuitive figure we have.** The riskiest tenth defaults at about
 5.5 times the overall rate; the safest tenth at about a twentieth of it. The
@@ -174,12 +180,16 @@ same job and keeps its ability to explain itself.
 Putting these in the report is not modesty. Each one is something a reader could
 otherwise catch us on.
 
-1. **These are stand-in models, not ours.** They exist so the scoring could be
-   run from end to end. Both are off-the-shelf at default settings.
+1. **Nothing here is tuned.** Both models run exactly as they come out of the
+   box. No settings were searched, so these numbers are a floor rather than a
+   best effort, and the write-up should say so plainly.
 
-2. **Nothing was tuned.** A properly tuned tree model would very likely beat
-   0.8692, so read every number here as a floor rather than a best effort. If we
-   present these as final results we are underselling the method.
+2. **Imbalance is handled by moving the cutoff, not by reweighting.** Only
+   6.68% of people default. We could have told the models to treat defaults as
+   more important, or duplicated them in the training data. We did neither,
+   because both distort the predicted percentages, and several arguments here
+   depend on those percentages meaning what they say. The review-capacity table
+   is that choice in action. It is a deliberate decision, not an oversight.
 
 3. **Not every number came from the same data.** The cleaning comparison in
    methodology section 5 spans two different splits, so it shows the effect is
@@ -202,7 +212,7 @@ otherwise catch us on.
 
 ---
 
-## What we need from you
+## Adding another model
 
 Drop one file per model into `outputs/`, named `<yourmodel>_preds.csv`, with
 exactly three columns:

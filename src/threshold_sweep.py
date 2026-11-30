@@ -32,7 +32,7 @@ BUDGETS = [0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
 
 
 def load(preddir, name):
-    df = pd.read_csv(os.path.join(preddir, f"baseline_{name}_preds.csv"))
+    df = pd.read_csv(os.path.join(preddir, f"{name}_preds.csv"))
     return df["y_test"].to_numpy().astype(int), df["y_prob"].to_numpy()
 
 

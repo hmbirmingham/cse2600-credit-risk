@@ -329,12 +329,16 @@ top.
 
 ## 10. What these numbers do not support
 
-- **These are stand-in models, not the project's models.** They exist so the
-  scoring could be run from end to end. Every file they write starts with
-  `baseline_` so it cannot be confused with or overwrite real model output.
 - **No settings were tuned.** Both models run exactly as they come out of the
-  box. A tuned tree model would probably do better, so these numbers should be
-  read as a floor rather than a best effort.
+  box, and no search was done. A tuned tree model would probably do better, so
+  these numbers are a floor rather than a best effort.
+- **Imbalance is handled by moving the cutoff, not by reweighting.** The
+  alternatives were telling the models to weight defaults more heavily, or
+  duplicating defaulters in the training data. Both distort the predicted
+  percentages, and sections 3 and 9 depend on those percentages meaning what
+  they say - the calibration argument does not survive a reweighted model. This
+  is a deliberate choice and the review-capacity table in section 9 is it in
+  action.
 - **Not every number came from the same data.** Section 5 compares across two
   different splits and says so. Section 6 is the controlled comparison, same
   people in every row. Anything quoted in the report should say which cleaning

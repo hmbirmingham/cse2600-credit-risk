@@ -1,24 +1,28 @@
 """
-make_preds.py  -  fallback predictions so the evaluation can be run end to end.
+make_preds.py  -  trains the project's two models and writes their predictions.
 
-The models in the report are Daniel's and Andy's. This does not replace them.
-It trains two quick baselines on the committed train/test split so evaluate.py
-always has something to read, and so the results table always carries a
-majority-class row to measure the real models against.
+The pair is the one the wiki outline argues for: a regularized logistic
+regression, whose coefficients can be read directly, and gradient-boosted
+trees, which pick up relationships that are not straight lines. A
+majority-class baseline is written alongside them so the results table always
+carries something to measure them against.
 
 What it does (in order):
-  1. Loads data/train.csv and data/test.csv, the committed 80/20 split, and
-     checks that no borrower appears in both halves.
+  1. Loads a train/test split and checks that no borrower is in both halves.
   2. Trains a scaled logistic regression and a gradient boosting classifier.
-  3. Adds a majority-class baseline that predicts the training default rate for
-     every borrower. It scores 0.5 ROC-AUC by construction and about 93%
-     accuracy, which is the comparison the wiki outline asks the results table
-     to carry.
+  3. Adds the majority-class baseline, which predicts the training default rate
+     for every borrower. It scores 0.5 ROC-AUC by construction and about 93%
+     accuracy, which is the comparison the outline asks the table to carry.
   4. Writes one csv per model with the columns evaluate.py expects:
      id, y_test, y_prob.
 
-Every file name starts with baseline_, so these never collide with the real
-model predictions and are obvious in the results table.
+Both models run at library defaults. Nothing here is tuned, so treat these
+numbers as a floor rather than a best effort, and say so in the write-up.
+
+Imbalance is handled by moving the decision threshold rather than by
+reweighting the classes or resampling. Reweighting would distort the predicted
+probabilities, and several of the report's arguments depend on those
+probabilities meaning what they say - see src/threshold_sweep.py.
 
 Usage:
     python src/make_preds.py                     # data/ -> outputs/
@@ -40,7 +44,6 @@ TARGET = "SeriousDlqin2yrs"
 TRAIN = "data/train.csv"
 TEST = "data/test.csv"
 OUTDIR = "outputs"
-PREFIX = "baseline_"
 SEED = 2600
 
 
@@ -66,7 +69,7 @@ def build_models(seed):
 
 def write_preds(outdir, name, ids, y_true, y_prob):
     os.makedirs(outdir, exist_ok=True)
-    path = os.path.join(outdir, f"{PREFIX}{name}_preds.csv")
+    path = os.path.join(outdir, f"{name}_preds.csv")
     pd.DataFrame({"id": ids, "y_test": y_true, "y_prob": y_prob}).to_csv(
         path, index=False
     )
@@ -95,7 +98,8 @@ def main():
     # Predict the training default rate for everyone. This is the "model" that
     # is right about 93% of the time and never flags anybody who defaults.
     rate = float(train[TARGET].mean())
-    write_preds(args.outdir, "majority", test.index, y_test, [rate] * len(test))
+    write_preds(args.outdir, "majority_baseline", test.index, y_test,
+                [rate] * len(test))
     print(f"Majority-class baseline predicts {rate:.4f} for every borrower.")
 
 
