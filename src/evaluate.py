@@ -137,6 +137,12 @@ def lift_by_decile(y_true, y_prob, n_deciles=N_DECILES):
     overall = y_true.mean()
     if overall == 0:
         raise ValueError("no positive cases, lift is undefined")
+    if np.unique(y_prob).size == 1:
+        # Every score is identical, so argsort falls back to the order rows
+        # happen to sit in the file and the deciles become arbitrary chunks of
+        # the test set. Any spread they show is noise from that ordering, not
+        # ranking ability. A model that cannot rank has lift 1 in every decile.
+        return np.ones(n_deciles)
     order = np.argsort(-y_prob)
     groups = np.array_split(y_true[order], n_deciles)
     return np.array([g.mean() / overall for g in groups])
@@ -175,9 +181,18 @@ def plot_pr(results, outdir=FIGDIR):
         yt, yp = as_arrays(yt, yp)
         if baseline is None:
             baseline = yt.mean()
+        ap = average_precision_score(yt, yp)
+        if np.unique(yp).size == 1:
+            # A constant score cannot rank, so precision equals the positive
+            # rate at every recall. precision_recall_curve returns two points
+            # here and matplotlib joins them with a straight line that climbs
+            # above the real models - an interpolation artifact across a gap
+            # where no threshold exists, not a curve.
+            ax.plot([0, 1], [yt.mean(), yt.mean()], lw=2, alpha=0.85,
+                    label=f"{name} (PR-AUC = {ap:.3f}, constant score)")
+            continue
         precision, recall, _ = precision_recall_curve(yt, yp)
-        ax.plot(recall, precision, lw=2,
-                label=f"{name} (PR-AUC = {average_precision_score(yt, yp):.3f})")
+        ax.plot(recall, precision, lw=2, label=f"{name} (PR-AUC = {ap:.3f})")
     # Baseline for a precision-recall curve is the positive rate, not 0.5
     ax.axhline(baseline, color="k", ls="--", lw=1,
                label=f"Baseline / positive rate ({baseline:.4f})")
@@ -226,6 +241,14 @@ def plot_lift(y_true, y_prob, name="model", n_deciles=N_DECILES, outdir=FIGDIR):
     for d, value in zip(deciles, lift):
         ax.text(d, value, f"{value:.2f}", ha="center", va="bottom", fontsize=8)
     ax.set_xticks(deciles)
+    ax.set_ylim(0, max(float(lift.max()) * 1.2, 1.2))
+    if np.allclose(lift, 1.0):
+        ax.text(0.5, 0.45, "constant score - no ranking is possible,\n"
+                           "so lift is 1.00 in every decile by construction",
+                transform=ax.transAxes, ha="center", va="center",
+                fontsize=10, color="#222",
+                bbox=dict(boxstyle="round,pad=0.5", facecolor="white",
+                          edgecolor="#999", alpha=0.95))
     ax.set_xlabel("Decile of predicted risk (1 = highest risk)")
     ax.set_ylabel("Lift")
     ax.set_title(f"{name}  -  decile lift")
