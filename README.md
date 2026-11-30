@@ -44,6 +44,17 @@ docs/
 Each model saves its predictions to a file. One command then turns every
 prediction file into a single comparison table and a set of figures.
 
+For the two models already in the repo, that is two commands:
+
+```
+python data/clean_data.py --input data/cs-training.csv --outdir data/clean
+python src/make_preds.py
+```
+
+The cleaned split is generated rather than committed, so the first command is
+needed once on a fresh checkout. Everything below describes how to add a model
+of your own to the same table.
+
 ### 1. Save predictions
 
 Write `outputs/<model>_preds.csv` with three columns:

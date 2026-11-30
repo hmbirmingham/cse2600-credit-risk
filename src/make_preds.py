@@ -25,9 +25,19 @@ probabilities, and several of the report's arguments depend on those
 probabilities meaning what they say - see src/threshold_sweep.py.
 
 Usage:
-    python src/make_preds.py                     # data/ -> outputs/
-    python src/make_preds.py --outdir somewhere/else
+    python data/clean_data.py --input data/cs-training.csv --outdir data/clean
+    python src/make_preds.py                     # data/clean -> outputs/
+
+The default paths are the cleaned split produced by data/clean_data.py, which
+is what the numbers in docs/results-handoff.md were produced from. That split
+is not committed, so run the cleaning step first on a fresh checkout.
+
+    python src/make_preds.py --train data/train.csv --test data/test.csv
     python src/make_preds.py --seed 42
+
+The committed data/train.csv and data/test.csv are an earlier split with 10
+columns instead of 12 and fill values measured before the split rather than
+after. It scores about 0.002 lower and is not what the write-up reports.
 
 Needs: pandas, scikit-learn.
 """
@@ -41,13 +51,21 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 TARGET = "SeriousDlqin2yrs"
-TRAIN = "data/train.csv"
-TEST = "data/test.csv"
+TRAIN = "data/clean/train_clean.csv"
+TEST = "data/clean/test_clean.csv"
 OUTDIR = "outputs"
 SEED = 2600
 
 
 def load_split(train_path, test_path):
+    for path in (train_path, test_path):
+        if not os.path.exists(path):
+            raise SystemExit(
+                f"{path} not found.\n"
+                "The cleaned split is generated, not committed. Run:\n"
+                "  python data/clean_data.py --input data/cs-training.csv "
+                "--outdir data/clean"
+            )
     train = pd.read_csv(train_path, index_col=0)
     test = pd.read_csv(test_path, index_col=0)
     shared = set(train.index) & set(test.index)
