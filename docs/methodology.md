@@ -316,14 +316,14 @@ caught per 30,000 applicants:
 
 ```
   1%     0
-  5%    20
- 10%    48
+  5%    21
+ 10%    47
  15%    78
  20%    60
- 30%    72
+ 30%    73
 ```
 
-So 0.0126 of ranking ability is worth somewhere between 48 and 78 extra
+So 0.0126 of ranking ability is worth somewhere between 47 and 78 extra
 defaulters caught, depending on review capacity, and nothing at all at the very
 top.
 
