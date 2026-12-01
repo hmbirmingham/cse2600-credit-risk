@@ -84,6 +84,9 @@ we review   borrowers   defaulters caught   of those reviewed, share who default
    30%         9,000           83.5%                      18.6%                   2.8x
 ```
 
+The 5% row flags 1,501 rather than 1,500 because two borrowers share the same
+score at that cutoff.
+
 "Review the riskiest 10% of applicants and you catch 55% of everyone who will
 default, with 37% of those you review actually defaulting" is a far more useful
 statement than anything in the first table.
@@ -113,9 +116,9 @@ caught per 30,000 applicants:
  30%    73
 ```
 
-So the 0.0126 difference in ranking ability is worth somewhere between 47 and 78
-additional defaulters caught, depending on capacity, and nothing at the very
-top.
+So the 0.0126 difference in ranking ability is worth nothing at a 1% capacity
+and 21 extra defaulters at 5%, rising to between 47 and 78 across the 10% to
+30% range.
 
 **The recommendation follows from the use, not from the score.** Where a person
 reviews a shortlist and makes the final call, the better ranker is worth having,

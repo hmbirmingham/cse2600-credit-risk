@@ -6,7 +6,7 @@ the bottom.
 
 ## The problem these methods have to handle
 
-150,000 borrowers, 12 columns describing their finances, and one outcome: did
+149,999 borrowers, 12 columns describing their finances, and one outcome: did
 this person fall 90 or more days behind within two years. Only **6.68%** did.
 That imbalance shapes every decision below.
 

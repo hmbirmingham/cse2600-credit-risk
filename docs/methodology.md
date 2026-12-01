@@ -178,8 +178,8 @@ Only the columns change.
 The two extra columns are:
 
 - **`late_code_flag`**: marks the 269 people whose late-payment counts were
-  recorded as 96 or 98. Those are not real counts, they are codes meaning "no
-  history available".
+  recorded as 96 or 98. Those are not real counts. What they stand for is not
+  documented in the data we have.
 - **`income_missing`**: marks the people who did not report a monthly income.
 
 ```
@@ -200,20 +200,25 @@ worth +0.0021 ranking ability and +0.0068 PR-AUC to the simple model.
 The underlying default rates explain why:
 
 ```
-late_code_flag set       215 people    53.49% default
-income_missing set    23,787 people     5.55% default
-income_missing clear  96,212 people     6.96% default
-everyone                                6.68% default
+                           training half    all 149,999 rows
+late_code_flag set         215 at 53.49%       269 at 54.65%
+income_missing set      23,787 at  5.55%    29,731 at  5.61%
+income_missing clear    96,212 at  6.96%   120,268 at  6.95%
+everyone                           6.68%               6.68%
 ```
+
+The left column is the training half, which is what the ablation above was
+measured on.
 
 The 96/98 group defaults at eight times the normal rate. It is tiny, but when it
 fires it is close to a coin flip on default, and that is a lot of information.
 Missing income shifts the rate by 1.4 percentage points across a fifth of the
 file. That is a real pattern, but far too weak to move a model.
 
-Both of the original predictions in our planning document hold numerically: it
-guessed 54.6% and 5.61%, we measured 53.49% and 5.55%. What it did not anticipate
-is how different their usefulness turns out to be.
+Both of the original predictions in our planning document hold almost exactly:
+it guessed 54.6% and 5.61%, and across the whole file the rates are 54.65% and
+5.61%. What it did not anticipate is how different their usefulness turns out
+to be.
 
 **Caveat to keep in the report:** only 54 people in the test set carry the
 late-payment code. The improvement shows up consistently in both models, but it
@@ -302,6 +307,9 @@ we review   people   defaulters caught   of those reviewed, share who default   
    30%       9,000        83.5%                      18.6%                      2.8x
 ```
 
+The 5% row flags 1,501 rather than 1,500 because two borrowers share the same
+score at that cutoff.
+
 This also answers which model to prefer, and makes the answer depend on how the
 model would be used, which is what the assignment asks for.
 
@@ -323,9 +331,8 @@ caught per 30,000 applicants:
  30%    73
 ```
 
-So 0.0126 of ranking ability is worth somewhere between 47 and 78 extra
-defaulters caught, depending on review capacity, and nothing at all at the very
-top.
+So 0.0126 of ranking ability is worth nothing at a 1% capacity and 21 extra
+defaulters at 5%, rising to between 47 and 78 across the 10% to 30% range.
 
 ## 10. What these numbers do not support
 

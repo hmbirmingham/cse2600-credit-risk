@@ -23,11 +23,15 @@ the tree model slightly **worse**.
 The underlying rates explain it:
 
 ```
-late-payment code set       215 people    53.49% default
-missing income set       23,787 people     5.55% default
-income reported          96,212 people     6.96% default
-everyone                                   6.68% default
+                           training half    all 149,999 rows
+late-payment code set      215 at 53.49%       269 at 54.65%
+missing income set      23,787 at  5.55%    29,731 at  5.61%
+income reported         96,212 at  6.96%   120,268 at  6.95%
+everyone                           6.68%               6.68%
 ```
+
+The left column is the training half, which is what the ablation above was
+measured on.
 
 The 96/98 group defaults at **eight times** the normal rate. It is a tiny group,
 but when the marker fires it is close to a coin flip, and that is a lot of
@@ -35,9 +39,9 @@ information. Missing income shifts the rate by 1.4 percentage points across a
 fifth of the file. That is a real pattern, which is why we expected it to help,
 but it is far too weak to change what a model does.
 
-Both of our original predictions about these groups were numerically right. We
-predicted 54.6% and 5.61%; we measured 53.49% and 5.55%. What we got wrong was
-assuming that a real pattern is automatically a useful one.
+Both of our original predictions were almost exactly right. We predicted 54.6%
+and 5.61%; across the whole file the rates are 54.65% and 5.61%. What we got
+wrong was assuming that a real pattern is automatically a useful one.
 
 **We caught a comparison that would have been invisible.**
 
@@ -70,16 +74,16 @@ rate, the number of leaves per tree, and the minimum borrowers per leaf. For the
 linear model, settings will barely matter with 120,000 rows and 12 columns. The
 useful work there is reshaping the two most skewed columns, revolving utilization
 and debt ratio, since a linear model is sensitive to that shape and a tree is
-not. Expect a small improvement. Published results on this data cluster not far
-above where we are, so the headroom is in the third decimal place.
+not. Expect a small improvement rather than a large one, since the five
+validation runs varied by only about 0.0025.
 
 **No fairness check was done, and it is needed.** Age is the 5th most important
 column to the tree model, and carries a clear negative weight in the linear
 model: older borrowers are predicted safer. Age is a protected characteristic
 in US lending decisions. These models do not merely include it; they rely on
 it. The specific next step: measure the error rates separately by age band,
-retrain with
-age removed, and report what accuracy that costs. Then the choice to include it
+retrain with age removed, and report what accuracy that costs. Then the choice
+to include it
 becomes a documented decision with a price attached, rather than something that
 happened by default.
 
@@ -96,10 +100,9 @@ stake, and those are different questions. A lender cares more about the second.
 
 **Debt ratio is a fraction whose bottom half is missing for a fifth of the
 file.** Where income was not reported, the recorded debt ratio is not a ratio at
-all. We replaced those values and marked the rows, but the better step is to find
+all. The cleaning replaces those values with the median of the real ratios and
+marks the rows, so the models never see a fake ratio. The better step is to find
 out what those numbers actually represent before deciding how to handle them.
-This also likely explains the backwards weight the linear model assigned to that
-column, discussed on Page 3.
 
 ## Questions worth pursuing
 
@@ -109,16 +112,17 @@ lender the profit on that loan. Approving someone who defaults costs the
 outstanding balance. Those are very different amounts, and with real figures the
 cutoff could be calculated rather than chosen.
 
-**Should the 269-borrower group get its own model?** They default at 53% against
-6.68% overall, and they are flagged by a code meaning "no history available"
+**Should the 269-borrower group get its own model?** They default at 54.65%
+against 6.68% overall, and they are flagged by a code that is not a real count
 rather than by anything they did. A group that different may be better served by
 a separate model than by a marker inside a general one.
 
-**How much does the simpler model actually cost?** We measured the gap at 47 to
-78 additional defaulters caught per 30,000 applicants, depending on review
-capacity, and zero at the very top. With the cost figures above, that becomes a
-sum of money, and the decision of whether to accept a less explainable model
-stops being a matter of taste.
+**How much does the simpler model actually cost?** We measured the gap at
+between 47 and 78 additional defaulters caught per 30,000 applicants across the
+10% to 30% review range, 21 at 5%, and zero at the very top. With the cost
+figures above, that becomes a sum of money, and the decision of whether to
+accept a less explainable model stops
+being a matter of taste.
 
 ## What this project does not establish
 
