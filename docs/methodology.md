@@ -12,24 +12,24 @@ the committed data.
 The report needs these terms, so they are defined once here and used plainly
 everywhere else.
 
-- **Default** — a borrower who fell 90 or more days behind within two years.
+- **Default**: a borrower who fell 90 or more days behind within two years.
   6.68% of people in this data did.
-- **Score** — the number a model gives each borrower, between 0 and 1, meant to
+- **Score**: the number a model gives each borrower, between 0 and 1, meant to
   be read as "the chance this person defaults".
-- **Ranking ability (ROC-AUC)** — pick one defaulter and one non-defaulter at
+- **Ranking ability (ROC-AUC)**: pick one defaulter and one non-defaulter at
   random. This is how often the model gives the defaulter the higher score. 0.5
   means the model is guessing. 1.0 means it never gets a pair wrong. Our best
   model is 0.87.
-- **Precision** — of the people the model flags, the share who really default.
-- **Recall** — of the people who really default, the share the model flags.
-- **PR-AUC** — precision and recall summarized into one number. Unlike ranking
+- **Precision**: of the people the model flags, the share who really default.
+- **Recall**: of the people who really default, the share the model flags.
+- **PR-AUC**: precision and recall summarized into one number. Unlike ranking
   ability, it ignores the large majority who never default, which makes it the
   more honest summary when defaults are rare.
-- **Calibration** — whether the percentages are believable. If a model says 30%
+- **Calibration**: whether the percentages are believable. If a model says 30%
   about a group of people, do 30% of them default?
-- **Lift** — how much more concentrated defaulters are in a group than in the
+- **Lift**: how much more concentrated defaulters are in a group than in the
   population. Lift of 5 means five times the overall rate.
-- **Cutoff** — the score above which we flag somebody. Changing it changes
+- **Cutoff**: the score above which we flag somebody. Changing it changes
   everything else.
 
 Three more, written as formulas because the report should state them exactly:
@@ -166,9 +166,9 @@ are in the test set, so this is not a controlled measurement. It supports "the
 effect is smaller than the variation between splits" and nothing more precise.
 Section 6 is the controlled one.
 
-The reason the effect is mild is that what leaked is summary numbers — a middle
-value, a cut-off point taken over 150,000 rows — not anyone's actual outcome. One
-test row barely moves a number computed over 150,000.
+The reason the effect is mild is that what leaked is summary numbers (a middle
+value, a cut-off point taken over 150,000 rows) and not anyone's actual
+outcome. One test row barely moves a number computed over 150,000.
 
 ## 6. What the two extra columns are actually worth
 
@@ -177,10 +177,10 @@ Only the columns change.
 
 The two extra columns are:
 
-- **`late_code_flag`** — marks the 269 people whose late-payment counts were
+- **`late_code_flag`**: marks the 269 people whose late-payment counts were
   recorded as 96 or 98. Those are not real counts, they are codes meaning "no
   history available".
-- **`income_missing`** — marks the people who did not report a monthly income.
+- **`income_missing`**: marks the people who did not report a monthly income.
 
 ```
 columns used                   tree rank   tree PR-AUC   tree miss rate   simple rank
@@ -194,7 +194,7 @@ columns used                   tree rank   tree PR-AUC   tree miss rate   simple
 worth +0.0021 ranking ability and +0.0068 PR-AUC to the simple model.
 
 **The missing-income marker is worth almost nothing.** It gives the simple model
-+0.0000142 — fourteen millionths — and makes the tree model slightly *worse*, by
++0.0000142 (fourteen millionths) and makes the tree model slightly *worse*, by
 0.0011.
 
 The underlying default rates explain why:
@@ -209,7 +209,7 @@ everyone                                6.68% default
 The 96/98 group defaults at eight times the normal rate. It is tiny, but when it
 fires it is close to a coin flip on default, and that is a lot of information.
 Missing income shifts the rate by 1.4 percentage points across a fifth of the
-file — a real pattern, but far too weak to move a model.
+file. That is a real pattern, but far too weak to move a model.
 
 Both of the original predictions in our planning document hold numerically: it
 guessed 54.6% and 5.61%, we measured 53.49% and 5.55%. What it did not anticipate
@@ -243,9 +243,9 @@ the way used the five-way split on the training half only.
 
 ## 8. Where the two models disagree, which is the interesting part
 
-To measure what the tree model relies on, each column in turn was **shuffled** —
-scrambling that column across people, so it still looks normal but carries no
-real information — and we recorded how much ranking ability the model lost. A
+To measure what the tree model relies on, each column in turn was **shuffled**,
+scrambling that column across people, so it still looks normal but carries
+no real information, and we recorded how much ranking ability the model lost. A
 column that matters a lot causes a big drop.
 
 This was used instead of the tree model's built-in ranking for two reasons: the
@@ -253,8 +253,8 @@ version of the tree model we use does not provide one, and shuffling is a fairer
 test anyway, because built-in rankings tend to favour columns that simply have
 many different values.
 
-**The two models agree about what matters most.** Revolving utilization — how
-much of their available credit somebody is using — comes first for both, by more
+**The two models agree about what matters most.** Revolving utilization, how
+much of their available credit somebody is using, comes first for both, by more
 than double the next column. Then the three late-payment counters. Two completely
 different methods landing on the same order is evidence the pattern is in the
 data, not in the model.
@@ -265,10 +265,10 @@ The tree model ranks it 6th and loses real accuracy without it.
 
 That is the two methods showing their difference. The simple model can only say
 "more of this always means more risk" or "less". If the truth is not a straight
-line — a very low debt ratio can mean somebody has no credit at all, a very high
-one means they are in trouble — then the best straight line through it is flat or
-pointing the wrong way. The tree model can carve the range into pieces and use it
-without trouble.
+line (a very low debt ratio can mean somebody has no credit at all, a very high
+one means they are in trouble), then the best straight line through it is flat
+or pointing the wrong way. The tree model can carve the range into pieces and
+use it without trouble.
 
 This is the concrete reason for carrying two methods. Not "trees handle
 complicated patterns" in the abstract, but a named column where one model got the
@@ -286,8 +286,8 @@ strong, shuffling understates them.
 
 0.5 is the software's default. Nobody chose it, and when only 6.68% of people
 default it is in the wrong place. At 0.5 the tree model flags 604 people out of
-30,000 — two percent — which is the only reason its miss rate reads 0.81. That is
-the cutoff, not the model.
+30,000, or two percent, which is the only reason its miss rate reads 0.81.
+That is the cutoff, not the model.
 
 Of those 604, 62% really did default. Nine times the normal rate.
 
@@ -308,7 +308,7 @@ model would be used, which is what the assignment asks for.
 At a **1% review capacity the two models are indistinguishable**: both catch 9.8%
 of defaulters, both are right 65.7% of the time. If we only ever look at the very
 riskiest applicants, the tree model buys nothing, and the simple model should win
-because it can explain its decisions — which US lending law requires when an
+because it can explain its decisions, which US lending law requires when an
 application is refused.
 
 The tree model's advantage appears in the middle, measured as extra defaulters
