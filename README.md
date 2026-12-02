@@ -1,4 +1,4 @@
-# Give Me Some Credit — CSE 2600 final project
+# Give Me Some Credit: CSE 2600 final project
 
 Predicting whether a borrower falls 90 or more days behind on a payment within
 two years, using the Kaggle *Give Me Some Credit* dataset.
@@ -28,16 +28,32 @@ notebook/
 src/
   evaluate.py           turns predictions into a table of numbers and figures
   check_evaluate.py     tests for evaluate.py
+  make_preds.py         trains the two models and writes their predictions
+  model_report.py       five-way validation scores and what each model relies on
+  threshold_sweep.py    what the model catches at each review capacity
 outputs/                model predictions go here
 figures/                figures land here, created the first time you run
 docs/
   wiki-outline.md       plan for the written wiki, page by page
+  results-handoff.md    the numbers so far, and what each figure shows
+  methodology.md        why the evaluation is built this way, with the measurements
 ```
 
 ## Running the evaluation
 
 Each model saves its predictions to a file. One command then turns every
 prediction file into a single comparison table and a set of figures.
+
+For the two models already in the repo, that is two commands:
+
+```
+python data/clean_data.py --input data/cs-training.csv --outdir data/clean
+python src/make_preds.py
+```
+
+The cleaned split is generated rather than committed, so the first command is
+needed once on a fresh checkout. Everything below describes how to add a model
+of your own to the same table.
 
 ### 1. Save predictions
 
@@ -61,7 +77,7 @@ the probability itself. In scikit-learn that is
 **The `id` column matters more than it looks.** It lets the evaluation confirm
 that both models were scored on the same people. If one of us used
 `train.csv`/`test.csv` and the other re-ran `clean_data.py`, we would end up
-with different test sets — and comparing two models on different sets of people
+with different test sets, and comparing two models on different sets of people
 still produces a perfectly normal-looking chart that means nothing. With `id`
 present, the evaluation stops and says so instead.
 
@@ -82,30 +98,30 @@ python src/evaluate.py --threshold 0.1
 
 ## What each figure shows
 
-**ROC curve** (`roc_curve.png`) — how well a model sorts risky borrowers above
+**ROC curve** (`roc_curve.png`): how well a model sorts risky borrowers above
 safe ones. The dashed diagonal is what you would get from flipping a coin. The
 higher the curve sits above it, the better the sorting. The AUC number in the
 legend is the area underneath: 0.5 is a coin flip, 1.0 is perfect.
 
-**Precision-recall curve** (`pr_curve.png`) — of the people a model flags, what
+**Precision-recall curve** (`pr_curve.png`): of the people a model flags, what
 share actually default, traced across every possible number of people flagged.
 The flat dashed line is 0.067, which is what flagging people at random gives
 you. This curve is the more honest one on a dataset this lopsided, because it
 ignores the enormous number of safe borrowers the model correctly leaves alone.
 
-**Calibration** (`calibration.png`) — whether the model's probabilities mean
+**Calibration** (`calibration.png`): whether the model's probabilities mean
 anything. Group borrowers by predicted probability, then check what fraction of
 each group actually defaulted. If the model says 30% and 30% of them default,
 the point sits on the diagonal. Points above the line mean the model is
 underestimating risk; below means it is overestimating.
 
-**Confusion matrix** (`confusion_<model>.png`) — the four possible outcomes at a
+**Confusion matrix** (`confusion_<model>.png`): the four possible outcomes at a
 chosen cutoff, with the top row being everyone who did not default and the
 bottom row everyone who did. The percentages are shares of each row, so the
 bottom row tells you directly what fraction of real defaulters the model caught
 and what fraction it missed.
 
-**Decile lift** (`lift_<model>.png`) — sort everyone from riskiest to safest and
+**Decile lift** (`lift_<model>.png`): sort everyone from riskiest to safest and
 cut the list into ten equal groups. Each bar shows how many times more
 defaulters that group contains than the population average. A bar of 5.0 in the
 first group means the riskiest tenth has five times the default rate of the
@@ -114,9 +130,9 @@ so bars above it are where the model is earning its keep.
 
 ## Reading the numbers
 
-**What to expect.** A tuned gradient boosting model lands around 0.86–0.87
+**What to expect.** A tuned gradient boosting model lands around 0.86-0.87
 ROC-AUC on this data. Logistic regression lands a little below it. If either
-comes back near 0.99, something has leaked — most likely information from the
+comes back near 0.99, something has leaked, most likely information from the
 test set got used while fitting.
 
 **Why the 50% cutoff looks strange.** Only 6.68% of borrowers default, so a

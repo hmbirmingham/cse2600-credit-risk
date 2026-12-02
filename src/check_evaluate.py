@@ -60,6 +60,32 @@ def check_perfect_scores():
     print(f"2. perfect scores     ROC-AUC {m['ROC-AUC']:.4f}, decile 1 lift {lift[0]:.2f}")
 
 
+def check_constant_scores():
+    """A model that gives everyone the same score cannot rank anybody.
+
+    Sorting identical scores falls back to the order the rows happen to sit in,
+    which used to produce deciles that looked like weak ranking ability when
+    they were really just an artifact of file order.
+    """
+    y_true = np.array([1] * 200 + [0] * 1800)
+    rate = y_true.mean()
+    y_prob = np.full(len(y_true), rate)
+
+    m = evaluate.model_metrics(y_true, y_prob)
+    assert m["ROC-AUC"] == 0.5, f"constant scores gave ROC-AUC {m['ROC-AUC']}"
+
+    lift = evaluate.lift_by_decile(y_true, y_prob)
+    assert np.allclose(lift, 1.0), f"constant scores gave uneven lift {lift}"
+
+    # Shuffling the rows must not change the answer. Before the fix it did.
+    shuffled = np.random.default_rng(0).permutation(len(y_true))
+    lift_shuffled = evaluate.lift_by_decile(y_true[shuffled], y_prob[shuffled])
+    assert np.allclose(lift, lift_shuffled), "lift depends on row order"
+
+    print(f"3. constant scores    ROC-AUC {m['ROC-AUC']:.4f}, "
+          f"lift flat at {lift[0]:.2f} and order-independent")
+
+
 def check_confusion_definitions():
     y_true = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
     y_prob = [0.9, 0.8, 0.2, 0.7, 0.6, 0.1, 0.1, 0.1, 0.1, 0.1]
@@ -81,7 +107,7 @@ def check_confusion_definitions():
     tn, fp, fn, tp = counts
     assert tn + fp == y_true.count(0), "row 0 should hold every actual negative"
     assert fn + tp == y_true.count(1), "row 1 should hold every actual positive"
-    print(f"3. hand-checked cm    FPR {m['FPR']:.4f}, FNR {m['FNR']:.4f}, "
+    print(f"4. hand-checked cm    FPR {m['FPR']:.4f}, FNR {m['FNR']:.4f}, "
           f"misclassification {m['Misclassification']:.4f}")
 
 
@@ -131,7 +157,7 @@ def check_load_preds_round_trip():
             pass
         else:
             raise AssertionError("load_preds accepted a file with no y_prob column")
-    print("4. load_preds         round-tripped 5 rows, id and error cases handled")
+    print("5. load_preds         round-tripped 5 rows, id and error cases handled")
 
 
 def check_lists_and_arrays():
@@ -168,7 +194,7 @@ def check_lists_and_arrays():
         pass
     else:
         raise AssertionError("a single-class y_true was accepted")
-    print(f"5. lists vs arrays    {len(from_lists)} metrics agree to {TOL:g}")
+    print(f"6. lists vs arrays    {len(from_lists)} metrics agree to {TOL:g}")
 
 
 def check_plots_run():
@@ -191,12 +217,13 @@ def check_plots_run():
     if os.path.isdir(evaluate.FIGDIR):
         leaked = [f for f in os.listdir(evaluate.FIGDIR) if "model_a" in f or "model_b" in f]
     assert not leaked, f"synthetic figures leaked into {evaluate.FIGDIR}/: {leaked}"
-    print(f"6. plots              wrote {len(written)} png files, none in {evaluate.FIGDIR}/")
+    print(f"7. plots              wrote {len(written)} png files, none in {evaluate.FIGDIR}/")
 
 
 def main():
     check_random_scores()
     check_perfect_scores()
+    check_constant_scores()
     check_confusion_definitions()
     check_load_preds_round_trip()
     check_lists_and_arrays()
