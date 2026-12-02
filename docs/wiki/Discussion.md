@@ -1,4 +1,4 @@
-# Page 5: Discussion
+# Discussion
 
 ## What went well
 

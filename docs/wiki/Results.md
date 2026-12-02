@@ -1,4 +1,4 @@
-# Page 4: Results
+# Results
 
 Everything here comes from 30,000 borrowers that neither model saw during
 training. 2,005 of them defaulted, which is 6.68%.
@@ -46,10 +46,10 @@ argue in the abstract than to show.
 
 The gradient boosting model ranks better: 0.8692 against 0.8544.
 
-That gap is small enough to ask whether it is real. It is. Each model was trained
-five separate times on different slices of the training data (Page 3 has the
-numbers), and every gradient boosting run beat every logistic regression run. The
-gap is about five times the run-to-run variation.
+That gap is small enough to ask whether it is real. It is. Each model was
+trained five separate times on different slices of the training data (the
+Modeling page has the numbers), and every gradient boosting run beat every
+logistic regression run. The gap is about five times the run-to-run variation.
 
 What the gap is worth in practice is a more useful question, and it is answered
 further down.
@@ -165,4 +165,4 @@ python src/threshold_sweep.py --preddir outputs --figdir figures
 ```
 
 Both models run at default settings; nothing was tuned. The numbers above are a
-floor rather than a best effort. See Page 5.
+floor rather than a best effort. See the Discussion page.
