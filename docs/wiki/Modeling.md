@@ -1,4 +1,4 @@
-# Page 3: Modeling techniques
+# Modeling techniques
 
 Two methods, chosen to be different from each other rather than two versions of
 the same idea. Every number on this page comes from running the scripts named at
@@ -59,8 +59,8 @@ at least one column it is) the first method cannot represent it at all.
 
 It also does not care about extreme values or about rescaling, both of which the
 first method needs handled before it will behave. That is a direct contrast with
-the preprocessing work on Page 2: the same cleaning that the first method depends
-on is largely irrelevant to this one.
+the preprocessing work on the Data page: the same cleaning that the first method
+depends on is largely irrelevant to this one.
 
 **What it found.** To measure what this model relies on, each column in turn was
 scrambled across borrowers, leaving it looking normal but carrying no
@@ -112,17 +112,18 @@ duplicate defaulters in the training data, or leave the training alone and move
 the decision cutoff afterwards.
 
 **We move the cutoff.** The first two work by making the model behave as though
-defaults were more common than they are, which means the probabilities it reports
-are deliberately wrong. We need those probabilities to mean what they say, for
-two reasons. Page 4 uses them to show that the do-nothing baseline is perfectly
-accurate about its own uncertainty and still useless, which is the clearest
-demonstration in this project that being right on average and being able to tell
-people apart are different skills. And a lender choosing where to draw the line
-needs a probability that corresponds to a real-world rate.
+defaults were more common than they are, which means the probabilities it
+reports are deliberately wrong. We need those probabilities to mean what they
+say, for two reasons. The Results page uses them to show that the do-nothing
+baseline is perfectly accurate about its own uncertainty and still useless,
+which is the clearest demonstration in this project that being right on average
+and being able to tell people apart are different skills. And a lender choosing
+where to draw the line needs a probability that corresponds to a real-world
+rate.
 
 The cost of this choice is that the default 50% cutoff looks terrible: it flags
-only 2% of applicants. Page 4 shows what happens at cutoffs anyone would actually
-use.
+only 2% of applicants. The Results page shows what happens at cutoffs anyone
+would actually use.
 
 ## How we validated
 
@@ -147,8 +148,8 @@ the training half only.
 
 **Neither model was tuned.** Both run at their library's default settings. No
 search was done over the settings that control them. A tuned gradient boosting
-model would probably score higher, so the numbers on Page 4 should be read as a
-floor rather than a best effort.
+model would probably score higher, so the numbers on the Results page should be
+read as a floor rather than a best effort.
 
 ## Scripts
 

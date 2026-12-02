@@ -1,10 +1,10 @@
-# Page 2: Data
+# Data
 
 ## Where the data comes from
 
 We use the Give Me Some Credit dataset from Kaggle. It has 150,000 borrowers, 10 columns we use to predict, and one label, SeriousDlqin2yrs. The label is 1 if the borrower went 90 or more days past due within two years, and 0 if not. Only 6.68% of borrowers are labeled 1, so the data is really imbalanced.
 
-Every number on this page comes from running clean_data.py on cs-training.csv. The two statements about how much the flag columns help the models come from Page 5 (Discussion).
+Every number on this page comes from running clean_data.py on cs-training.csv. The two statements about how much the flag columns help the models come from the Discussion page.
 
 | Column                               | What it means                                                     |
 | ------------------------------------ | ----------------------------------------------------------------- |
@@ -46,7 +46,7 @@ DebtRatio is also off on these rows. It should be monthly debt divided by income
 
 So we did four things. We added a column, income_missing, set to 1 when income was blank, before filling anything in. We filled the blank incomes with the median of the reported incomes in the training set, which is 5,400. We replaced DebtRatio on those rows with the training median of the real ratios, 0.296. And we filled 3,924 missing NumberOfDependents values with the training median, which is 0.
 
-The models can't handle blank cells, so something has to go in. If we only filled in 5,400, a borrower with missing income would look the same as one who really earns 5,400, and the model could never see that income was missing. The flag keeps that. In our evaluation the flag added almost nothing to how well the models rank borrowers (see Page 5), since the default rate only moves by a little more than a point. We kept it because it costs nothing and it records a real pattern. We used the median instead of the mean because a few huge incomes (the max is over 3 million) pull the mean up.
+The models can't handle blank cells, so something has to go in. If we only filled in 5,400, a borrower with missing income would look the same as one who really earns 5,400, and the model could never see that income was missing. The flag keeps that. In our evaluation the flag added almost nothing to how well the models rank borrowers (see the Discussion page), since the default rate only moves by a little more than a point. We kept it because it costs nothing and it records a real pattern. We used the median instead of the mean because a few huge incomes (the max is over 3 million) pull the mean up.
 
 ### 3. The 96 and 98 codes: flag them, then replace them
 
@@ -54,7 +54,7 @@ The models can't handle blank cells, so something has to go in. If we only fille
 
 We added a column, late_code_flag, set to 1 for these rows, and replaced the codes with the training median of that column, which is 0.
 
-Leaving 96 in would act like a giant late count and distort the models. Setting the values to 0 with no flag would tell the model these borrowers have never been late, which is the opposite of the truth, and it would erase a real signal. The flag keeps it. These borrowers are rare, so the effect is small, but in our evaluation this flag helped the models rank borrowers more than the income flag did (see Page 5).
+Leaving 96 in would act like a giant late count and distort the models. Setting the values to 0 with no flag would tell the model these borrowers have never been late, which is the opposite of the truth, and it would erase a real signal. The flag keeps it. These borrowers are rare, so the effect is small, but in our evaluation this flag helped the models rank borrowers more than the income flag did (see the Discussion page).
 
 ### 4. Cap extreme values
 
