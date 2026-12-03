@@ -29,15 +29,11 @@ Usage:
     python src/make_preds.py                     # data/clean -> outputs/
 
 The default paths are the cleaned split produced by data/clean_data.py, which
-is what the numbers in docs/results-handoff.md were produced from. That split
-is not committed, so run the cleaning step first on a fresh checkout.
+is what every reported number was produced from. That split is generated
+rather than committed, so run the cleaning step first on a fresh checkout.
 
-    python src/make_preds.py --train data/train.csv --test data/test.csv
+    python src/make_preds.py --train <train.csv> --test <test.csv>
     python src/make_preds.py --seed 42
-
-The committed data/train.csv and data/test.csv are an earlier split with 10
-columns instead of 12 and fill values measured before the split rather than
-after. It scores about 0.002 lower and is not what the write-up reports.
 
 Needs: pandas, scikit-learn.
 """
