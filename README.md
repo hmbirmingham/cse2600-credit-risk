@@ -3,6 +3,11 @@
 Predicting whether a borrower falls 90 or more days behind on a payment within
 two years, using the Kaggle *Give Me Some Credit* dataset.
 
+**Start here.** The write-up is the project wiki: Home, Data, Modeling, Results
+and Discussion. `notebook/final_report.ipynb` runs the whole analysis in one
+pass, from the raw file to the conclusions, and reproduces every number in it.
+This file describes the code.
+
 ## The number that shapes everything else
 
 The dataset holds 150,000 borrowers. 6.68% of them default.
@@ -19,12 +24,11 @@ which we already knew before building anything.
 ```
 data/
   cs-training.csv       the raw Kaggle file
-  train.csv, test.csv   cleaned, split 80/20
-  clean_data.py         second-pass cleaning, run from the raw file
-  cleaning_params.json  the fill values and caps, measured on the training half
+  clean_data.py         cleaning and the 80/20 split, run from the raw file
 notebook/
-  eda_daniel.ipynb      first look at the data
-  clean_data.ipynb      the cleaning that produced train.csv and test.csv
+  eda.ipynb             first look at the data
+  clean_data.ipynb      the first cleaning pass, kept as a record
+  final_report.ipynb    the whole analysis, raw file to conclusions
 src/
   evaluate.py           turns predictions into a table of numbers and figures
   check_evaluate.py     tests for evaluate.py
@@ -34,9 +38,8 @@ src/
 outputs/                model predictions go here
 figures/                figures land here, created the first time you run
 docs/
-  wiki-outline.md       plan for the written wiki, page by page
-  results-handoff.md    the numbers so far, and what each figure shows
   methodology.md        why the evaluation is built this way, with the measurements
+  wiki/                 the five write-up pages, as published to the wiki
 ```
 
 ## Running the evaluation
@@ -52,8 +55,8 @@ python src/make_preds.py
 ```
 
 The cleaned split is generated rather than committed, so the first command is
-needed once on a fresh checkout. Everything below describes how to add a model
-of your own to the same table.
+needed once on a fresh checkout. The rest of this section is the contract any
+model has to meet to appear in the same table.
 
 ### 1. Save predictions
 
@@ -75,11 +78,12 @@ the probability itself. In scikit-learn that is
 `model.predict_proba(X_test)[:, 1]`, not `model.predict(X_test)`.
 
 **The `id` column matters more than it looks.** It lets the evaluation confirm
-that both models were scored on the same people. If one of us used
-`train.csv`/`test.csv` and the other re-ran `clean_data.py`, we would end up
-with different test sets, and comparing two models on different sets of people
-still produces a perfectly normal-looking chart that means nothing. With `id`
-present, the evaluation stops and says so instead.
+that every model was scored on the same people. Two runs of a cleaning step
+with different random seeds produce test sets of the same size holding
+different borrowers, and comparing two models across them still produces a
+perfectly normal-looking chart that means nothing. Row counts do not catch it.
+With `id` present, the evaluation compares the actual borrowers and stops if
+they differ.
 
 ### 2. Run it
 
