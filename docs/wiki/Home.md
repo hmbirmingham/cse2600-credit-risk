@@ -11,7 +11,7 @@ Two shortcuts fail in opposite directions: predicting that no one defaults is 93
 - 150,000 labeled borrowers, 10 predictors
 - Target: SeriousDlqin2yrs (1 = 90+ days past due within two years)
 - 10,026 defaulters (6.68%)
-- Exploratory analysis: [EDA notebook](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/notebook/eda_daniel.ipynb)
+- Exploratory analysis: [EDA notebook](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/notebook/eda.ipynb)
 
 ## Contents
 The following pages cover the data and how we cleaned it, the modeling approaches we compared, how well each one ranks borrowers by risk, and what we would improve next.
