@@ -113,8 +113,11 @@ in each row rather than which people are present.
 defaults" is right 93.32% of the time and is useless. It is in the results table
 as its own row so a reader can see this rather than be told it.
 
-**Ranking ability** is the headline because it was the Kaggle competition's own
-measure, so our numbers can be placed beside the 924 teams who entered.
+**Ranking ability** is the headline because it is threshold-free. It measures
+how well a model sorts borrowers rather than how it behaves at one cutoff we
+picked, and it was the measure the Kaggle competition itself scored on. Our
+figures come from our own split of the labelled file, so they compare our two
+models with each other rather than with anyone else's.
 
 **PR-AUC** because it ignores the 93% who never default, and that is where the
 interesting differences show up. Adding two extra columns to the data moved
