@@ -7,7 +7,7 @@ the choices can be defended rather than just described. Every claim below has a
 number attached, and every number came from running the scripts in this repo on
 the committed data.
 
-## The words we use
+## Definitions
 
 The report needs these terms, so they are defined once here and used plainly
 everywhere else.
@@ -53,9 +53,10 @@ outputs/<model>_preds.csv    columns: id, y_test, y_prob
 `y_prob` is the score. `id` is the borrower's row number from the original
 Kaggle file. `y_test` is what actually happened, 0 or 1.
 
-Three people can work at once without touching each other's files. Whoever
-builds a model decides nothing about how it gets scored, and the scoring code
-does not need to know what kind of model produced the numbers.
+Whoever builds a model decides nothing about how it gets scored, and the scoring
+code does not need to know what kind of model produced the numbers. Several
+models can be developed at the same time without any of them touching the
+scoring path.
 
 The practical payoff was that the scoring code could be written and tested
 before any model existed. It was checked against made-up data with known
@@ -67,18 +68,18 @@ is a deliberate split rather than an oversight.
 
 ## 2. Why the files carry a borrower id
 
-Daniel and Andy each wrote their own cleaning script, and each one splits the
-data into training and test halves using its own random draw. That means their
-test sets contain **different people**, not differently cleaned versions of the
-same people.
+The project went through two cleaning scripts, written independently, and each
+splits the data into training and test halves using its own random draw. That
+means their test sets contain **different people**, not differently cleaned
+versions of the same people.
 
 Comparing the two test sets directly:
 
 ```
-Daniel's test set         30,000 borrowers
-Andy's test set           30,000 borrowers
-in both                    5,948
-expected if unrelated      6,000
+first script's test set    30,000 borrowers
+second script's test set   30,000 borrowers
+in both                     5,948
+expected if unrelated       6,000
 ```
 
 Each borrower has a 1-in-5 chance of landing in either test set, so about 1 in
@@ -138,12 +139,12 @@ are a false positive rate of 2/7 = 0.2857, a false negative rate of 1/3 = 0.3333
 and misclassification of 0.3000. The test file asserts exactly those numbers, so
 if anyone ever changes a formula the tests fail.
 
-## 5. We checked whether one cleaning script cheated, and it did not
+## 5. Whether the earlier cleaning leaked test data into training
 
-Daniel's cleaning works out its fill-in values by looking at the whole file, then
-splits it. That means a value used on a training row was partly decided by test
-rows the model is not supposed to have seen. Andy's cleaning splits first and
-works out its fill-in values from the training half only.
+The first cleaning script works out its fill-in values by looking at the whole
+file, then splits it. That means a value used on a training row was partly
+decided by test rows the model is not supposed to have seen. The second script
+splits first and works out its fill-in values from the training half only.
 
 This is worth reporting, because "we checked and it made no difference, here is
 the number" is stronger than staying quiet about it.
@@ -151,9 +152,9 @@ the number" is stronger than staying quiet about it.
 Same models, same 10 columns, each scored on its own test set:
 
 ```
-                              simple model   tree model
-Daniel, worked out before split   0.8545        0.8671
-Andy, worked out after split      0.8523        0.8682
+                                 simple model   tree model
+worked out before the split          0.8545        0.8671
+worked out after the split           0.8523        0.8682
 ```
 
 The clean version scored **higher** on the tree model and lower on the simple
