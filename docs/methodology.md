@@ -272,12 +272,20 @@ data, not in the model.
 gives it a *negative* weight, meaning it treats more debt as slightly **safer**.
 The tree model ranks it 6th and loses real accuracy without it.
 
-That is the two methods showing their difference. The simple model can only say
-"more of this always means more risk" or "less". If the truth is not a straight
-line (a very low debt ratio can mean somebody has no credit at all, a very high
-one means they are in trouble), then the best straight line through it is flat
-or pointing the wrong way. The tree model can carve the range into pieces and
-use it without trouble.
+That is the two methods showing their difference, and the cause is the shape of
+the column. By tenths from lowest to highest, the default rate runs 0.82x,
+0.99x, 0.92x, 0.81x, 0.84x, 1.01x, 1.33x and 1.61x of the overall rate. Flat
+across the bottom three quarters, then rising, so more debt does mean more risk.
+
+But half the rows sit below 0.30 and 95% below 0.98, while the column reaches
+647. The simple model works in raw numbers, so the real variation is compressed
+into a sliver near zero and the fitted line follows a thin tail rather than the
+bulk of the borrowers. Rescaling the same column proves it: on a log scale the
+weight is +0.0236, on rank order alone +0.1915, as a yes-or-no above the median
++0.1719. Every version that removes the skew comes out positive.
+
+The tree model splits on order rather than distance, so the tail does not reach
+it and the column stays usable.
 
 This is the concrete reason for carrying two methods. Not "trees handle
 complicated patterns" in the abstract, but a named column where one model got the

@@ -95,12 +95,24 @@ The first method ranks it 10th out of 12 and gives it a **negative** weight,
 meaning it treats more debt as slightly safer. That is backwards and obviously
 wrong. The second method ranks it 6th and measurably loses accuracy without it.
 
-Both are behaving correctly. A straight-line model has to pick one direction for
-the whole range. If a very low debt ratio means somebody has almost no credit
-history, and a very high one means they are in trouble, then both ends are risky
-and the middle is safe. The best straight line through that shape is flat, or
-tips slightly the wrong way. A tree can cut the range into pieces and treat
-each piece separately.
+Both are behaving correctly, and the reason is the shape of the column rather
+than anything about debt. Measured in tenths from lowest to highest, the default
+rate runs 0.82x, 0.99x, 0.92x, 0.81x, 0.84x, 1.01x, 1.33x, 1.61x of the overall
+rate: flat across the bottom three quarters, then rising. So more debt does mean
+more risk.
+
+The problem is that half the rows sit below 0.30 and 95% below 0.98, while the
+column runs all the way to 647. A straight-line model works in the raw numbers,
+so almost all of the real variation is squeezed into a sliver near zero and the
+fitted line is pulled by a thin tail instead of by where the borrowers are.
+
+Changing nothing but the scale shows it. On a log scale the weight is +0.0236,
+on rank order alone +0.1915, and as a plain yes-or-no above the median +0.1719.
+Every version that removes the skew gives a positive weight.
+
+A tree is unaffected because it splits on order rather than distance. "Is debt
+ratio above 0.69" means the same thing whether the top of the column is 2 or
+647, so the tree uses the column while the line cannot.
 
 This is the concrete argument for carrying two methods. Not that one is better,
 but that each one can see something the other cannot.
