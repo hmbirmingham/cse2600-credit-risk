@@ -87,6 +87,15 @@ to include it
 becomes a documented decision with a price attached, rather than something that
 happened by default.
 
+This one is a blocker rather than an improvement. The other items on this list
+would make the models better; until this one is done, the models should not be
+put behind a real lending decision at all, however well they rank. A lender
+using a model that relies on a protected characteristic, without having measured
+what it does to applicants in each age band, is exposed whether or not the model
+is accurate. Accuracy is not a defence here. The work is a day of measurement,
+and the reason it is listed under improvements rather than results is simply that
+we did not do it.
+
 **The outcome is a single yes-or-no with no timing.** We know whether somebody
 fell 90 days behind within two years, not when, and not whether they were
 sliding steadily or failed suddenly. Two borrowers with identical records here

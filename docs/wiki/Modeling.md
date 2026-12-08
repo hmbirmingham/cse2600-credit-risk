@@ -45,6 +45,12 @@ in a sentence cannot be used for that decision, however accurate it is.
 -0.0140  missing-income marker
 ```
 
+**What choosing it would commit a lender to.** A model that can be written out
+as twelve numbers can be audited by a regulator, explained to an applicant, and
+checked by a person who does not write code. The weights above are the whole
+model. The cost is that it can only express "more of this always means more
+risk", and the debt ratio section below shows a column where that is false.
+
 ## Method 2: Gradient boosted trees
 
 **What it does.** Builds many small decision trees in sequence, each one
@@ -80,6 +86,13 @@ real information, and we recorded how much ranking ability was lost:
 0.00027  dependents
 0.00005  missing-income marker
 ```
+
+**What choosing it would commit a lender to.** There is no list of twelve
+numbers to show anybody. The model is hundreds of small trees, and the figures
+above say what it leans on overall, not why a particular applicant was refused.
+For a bank that has to issue a reason for a refusal, that is a real obstacle, and
+it is the reason the [Results](Results) page ends up recommending different
+models for different uses rather than naming one winner.
 
 ## Why both methods, and not just the better one
 

@@ -95,6 +95,57 @@ The last column is lift: how much more concentrated defaulters are in the group
 reviewed than in the population. At a 10% review capacity the reviewer sees
 defaulters at **5.6 times** the background rate.
 
+## Business implications
+
+The table above is the result. This section says what it is worth to whoever has
+to act on it. Every number here is arithmetic on the rows above, using the 2,005
+defaulters in the test set and the 6.68% background rate.
+
+**What the model buys at a fixed amount of work.** The alternative to a model is
+not "review everybody", because nobody can. It is "review some and pick them
+some other way". Reviewing at random is the fair comparison:
+
+```
+we review   borrowers   defaulters found   found if reviewed at random   difference
+    1%           300            197                     20                  +177
+    5%         1,501           752                    100                  +652
+   10%         3,000         1,113                    200                  +913
+   20%         6,000         1,486                    401                +1,085
+   30%         9,000         1,674                    601                +1,073
+```
+
+At a 10% review capacity the ordering finds about 913 more of the people who
+will default than the same amount of reviewing done blind.
+
+**The same point from the other direction.** To find those 1,113 defaulters by
+reviewing at random, a lender would have to work through about 16,700
+applications instead of 3,000. The model does not make anyone more accurate. It
+makes the same accuracy affordable, by cutting the work needed to reach a given
+number of defaults by roughly five and a half times.
+
+**What it costs, stated plainly.** A 10% review flags 3,000 borrowers, and 37.1%
+of them default. So **1,887 of the 3,000 would have repaid** and are being put
+through extra scrutiny anyway. That is not a flaw to be tuned away; it is what
+predicting a 6.68% event looks like. Every row in the table is a choice about how
+many good borrowers get inconvenienced in order to catch a given share of bad
+ones, and that choice belongs to the lender, not to us.
+
+**What we cannot tell you, and what it would take.** We report review capacities
+rather than naming one cutoff because choosing a cutoff requires two numbers that
+are not in this dataset: the profit on a loan that is repaid, and the loss on one
+that is not. With those, the right cutoff stops being a judgement call and
+becomes a calculation: flag a borrower when their probability of default times
+the loss exceeds the profit foregone by refusing them. A lender has both figures
+in their own books. We have neither, and inventing them would make this section
+look more decisive while meaning less. See the [Discussion](Discussion) page.
+
+**One deployment implication that is not about money.** The models rely on age,
+and older borrowers are predicted safer. Age is a protected characteristic in US
+lending. No fairness testing was done here, which means these results are not
+ready to be put behind a live lending decision regardless of how good the ranking
+is. The [Discussion](Discussion) page sets out the specific test that would be
+needed.
+
 ## Which method is preferable depends on how it is used
 
 The honest answer is not a single winner.
