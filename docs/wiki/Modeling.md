@@ -127,6 +127,8 @@ A tree is unaffected because it splits on order rather than distance. "Is debt
 ratio above 0.69" means the same thing whether the top of the column is 2 or
 647, so the tree uses the column while the line cannot.
 
+![What each model relies on, side by side](https://raw.githubusercontent.com/hmbirmingham/cse2600-credit-risk/main/figures/coef_vs_importance.png)
+
 This is the concrete argument for carrying two methods. Not that one is better,
 but that each one can see something the other cannot.
 
@@ -150,24 +152,37 @@ The cost of this choice is that the default 50% cutoff looks terrible: it flags
 only 2% of applicants. The Results page shows what happens at cutoffs anyone
 would actually use.
 
-## How we validated
+## How we validated: five-fold cross-validation
 
-The training half was split five ways. Each model was trained five times, each
-time holding out a different fifth and scoring on it:
+Every decision on this page was made using only the training half of the data. To
+compare the methods fairly we used **five-fold cross-validation**. The training
+half was split five ways, and each model was trained five times, each time
+holding out a different fifth and scoring on it. Every borrower in the training
+half is scored once by a model that never saw them, and each model ends up with
+five separate scores instead of one.
 
 ```
 logistic regression   0.8503 +/- 0.0028   runs: 0.8495, 0.8509, 0.8487, 0.8553, 0.8471
 gradient boosting     0.8629 +/- 0.0022   runs: 0.8613, 0.8622, 0.8631, 0.8671, 0.8609
 ```
 
-The gap between the two methods is 0.0126. The variation within each method is
-about 0.0025. So the gap is roughly five times the noise, and every single
-gradient boosting run beat every single logistic regression run. The difference
-between the methods is real.
+![Five-fold cross-validation ROC-AUC for each model](https://raw.githubusercontent.com/hmbirmingham/cse2600-credit-risk/main/figures/cv_auc.png)
+
+A single score cannot tell you whether a gap between two models is real or luck.
+Five scores can:
+
+- **Every gradient boosting run beat every logistic regression run.** The worst
+  gradient boosting run (0.8609) is above the best logistic regression run
+  (0.8553).
+- **The gap is about five times the noise.** The average gap between the methods
+  is 0.0126, and the variation within each method is about 0.0025.
+
+So the difference between the methods is real.
 
 The held-out test set (30,000 borrowers neither model ever saw) was scored once,
-at the very end. Every decision on this page was made using the five-way split on
-the training half only.
+at the very end, and it agreed: 0.8692 for gradient boosting against 0.8544 for
+logistic regression, a gap of 0.0148. The test set did not influence any choice
+on this page.
 
 ## What we did not do
 
@@ -180,13 +195,13 @@ read as a floor rather than a best effort.
 
 | What | Where |
 |---|---|
-| Both models, and the predictions they produce | `src/make_preds.py` |
-| Five-way validation and what each model relies on | `src/model_report.py` |
-| Scoring, the results table, and the figures | `src/evaluate.py` |
-| What each cutoff is worth | `src/threshold_sweep.py` |
-| Tests for the scoring code | `src/check_evaluate.py` |
+| Both models, and the predictions they produce | [`src/make_preds.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/src/make_preds.py) |
+| Five-way validation and what each model relies on | [`src/model_report.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/src/model_report.py) |
+| Scoring, the results table, and the figures | [`src/evaluate.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/src/evaluate.py) |
+| What each cutoff is worth | [`src/threshold_sweep.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/src/threshold_sweep.py) |
+| Tests for the scoring code | [`src/check_evaluate.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/src/check_evaluate.py) |
 
-Reproduce everything:
+The full write-up with every table and figure is in the [final report notebook](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/notebook/final_report.ipynb). To reproduce everything:
 
 ```
 python data/clean_data.py --input data/cs-training.csv --outdir data/clean

@@ -17,7 +17,7 @@ So the output of this project is not a yes-or-no verdict on a borrower. It is an
 ordering. Given 30,000 applications and the capacity to look closely at 3,000 of
 them, which 3,000 should it be? Picking at random, those 3,000 would contain
 about 200 of the borrowers who go on to default, because 6.68% of everyone does.
-Our better model puts about 1,113 of them in that same 3,000 (the [Results](Results)
+Our better model puts about 1,112 of them in that same 3,000 (the [Results](Results)
 page works this out from the measured numbers). Same amount of work, roughly five
 and a half times as many defaults found.
 
@@ -56,6 +56,7 @@ built the project around showing them rather than asserting them:
 - 150,000 labeled borrowers, 10 predictors
 - Target: SeriousDlqin2yrs (1 = 90+ days past due within two years)
 - 10,026 defaulters (6.68%)
+- Final report: [final report notebook](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/notebook/final_report.ipynb)
 - Exploratory analysis: [EDA notebook](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/notebook/eda.ipynb)
 
 ## Contents
