@@ -4,7 +4,7 @@
 
 We use the Give Me Some Credit dataset from Kaggle. It has 150,000 borrowers, 10 columns we use to predict, and one label, SeriousDlqin2yrs. The label is 1 if the borrower went 90 or more days past due within two years, and 0 if not. Only 6.68% of borrowers are labeled 1, so the data is really imbalanced.
 
-Every number on this page comes from running clean_data.py on cs-training.csv. The two statements about how much the flag columns help the models come from the Discussion page.
+Every number on this page comes from running [clean_data.py](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/data/clean_data.py) on cs-training.csv. The two statements about how much the flag columns help the models come from the Discussion page.
 
 | Column                               | What it means                                                     |
 | ------------------------------------ | ----------------------------------------------------------------- |
@@ -47,7 +47,7 @@ actually asks, in the words a lender actually uses.
 We did not take the file at face value. Three checks:
 
 - **Every number on this page is produced by code in this repository**, not read
-  off a description of the dataset. `clean_data.py` recomputes them from
+  off a description of the dataset. [`clean_data.py`](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/data/clean_data.py) recomputes them from
   `cs-training.csv`, and the fill values and caps it chose are written out to
   `cleaning_params.json` so they can be inspected rather than trusted.
 - **The patterns match how credit actually behaves.** Revolving utilization comes
@@ -67,7 +67,7 @@ behaves. The limits this leaves are listed on the [Discussion](Discussion) page.
 
 ## Cleaning
 
-We made four decisions, and clean_data.py does all of them. To rerun it:
+We made four decisions, and [clean_data.py](https://github.com/hmbirmingham/cse2600-credit-risk/blob/main/data/clean_data.py) does all of them. To rerun it:
 
 ```
 python data/clean_data.py --input data/cs-training.csv --outdir data/clean
